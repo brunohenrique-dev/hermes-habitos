@@ -1,0 +1,19 @@
+# Blueprint do Render (https://render.com): cria a API automaticamente a partir do repositório.
+services:
+  - type: web
+    name: hermes-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://SEU-PROJETO.vercel.app
+      - key: SEED_DEMO
+        value: "true"

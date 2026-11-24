@@ -1,0 +1,38 @@
+# Sobe o Hermes inteiro com um comando:  docker compose up --build
+# Front: http://localhost:8080  ·  API: http://localhost:8000/docs
+# Com Postgres em vez de SQLite:  docker compose --profile postgres up --build
+#   (e defina DATABASE_URL=postgresql://hermes:hermes@db:5432/hermes no serviço api)
+services:
+  api:
+    build: ./backend
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-troque-esta-chave-secreta-antes-de-publicar-o-hermes}
+      CORS_ORIGINS: http://localhost:8080
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/hermes.db}
+    volumes:
+      - hermes-data:/data
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+  db:
+    image: postgres:17-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: hermes
+      POSTGRES_PASSWORD: hermes
+      POSTGRES_DB: hermes
+    volumes:
+      - hermes-pg:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  hermes-data:
+  hermes-pg:
